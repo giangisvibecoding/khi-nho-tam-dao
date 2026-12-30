@@ -638,7 +638,7 @@ function tam(key, fn, mw = 320, mh = 160, w = W, h = BH) {
 let HINHBLOB = null; const DANGNAP = new Map(); let napXong = null; const choHinh = new Promise(r => napXong = r);
 const GOI = new Map(); function layGoi(i) { let p = GOI.get(i); if (p) return p;
   p = (async () => { for (let lan = 0; ; lan++) try { const r = await fetch('hinh/' + NUONG.goi[i]); if (!r.ok) throw new Error(r.status); return await r.blob(); } catch (e) { if (lan > 5) { GOI.delete(i); throw e; } await new Promise(r => setTimeout(r, 500 * 2 ** lan)); } })(); GOI.set(i, p); return p; }
-async function taiHet() { for (let i = 0; i < NUONG.goi.length; i++) await layGoi(i).catch(() => {}); }
+async function taiHet() { const n = NUONG.goi.length; for (let j = 0, d = Math.max(0, KE.i); j < n; j++) await layGoi((d + j) % n).catch(() => {}); }
 function nap(key) {
   if (KHO.has(key)) return Promise.resolve(); let p = DANGNAP.get(key); if (p) return p; const [o, l, mw, mh] = NUONG.anh[key];
   p = (async () => { const b = await createImageBitmap((await layGoi(NUONG.anh[key][4])).slice(o, o + l, 'image/webp')); b.mw = mw; b.mh = mh; if (DANGNAP.has(key)) KHO.set(key, b); else b.close(); DANGNAP.delete(key); })().catch(() => { DANGNAP.delete(key); });
